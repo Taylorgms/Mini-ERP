@@ -1,7 +1,8 @@
+from django.contrib import messages
 from django.db.models import Q, Sum
-from django.shortcuts import render, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from .models import Item, Estoque, ItemEstoque, Anuncio
-from .forms import ItemForm, EstoqueForm, ItemEstoqueForm, AnuncioForm
+from .forms import NovoItemForm, EstoqueForm, ItemEstoqueForm, AnuncioForm
 
 def home(request):
     busca = request.GET.get('q', '').strip()
@@ -85,14 +86,14 @@ def list_estoque_items(request):
 def create_item(request):
 
     if request.method == 'POST':
-        form = ItemForm(request.POST)
+        form = NovoItemForm(request.POST)
 
         if form.is_valid():
             form.save()
             return redirect('list_estoque_itens')
 
     else:
-        form = ItemForm()
+        form = NovoItemForm()
 
     content = {
         'title': 'ERP - Cadastrar item',
@@ -157,7 +158,7 @@ def create_item_estoque(request):
 def create_anuncio(request):
 
     if request.method == 'POST':
-        form = AnuncioForm(request.POST)
+        form = AnuncioForm(request.POST, request.FILES)
 
         if form.is_valid():
             form.save()
@@ -172,3 +173,49 @@ def create_anuncio(request):
         'url_cancelar': 'list_estoque_itens',
     }
     return render(request, 'cadastro.html', content)
+
+
+def list_anuncios(request):
+    content = {
+        'title': 'ERP - Anúncios',
+        'anuncios': Anuncio.objects.select_related('item').order_by('titulo'),
+    }
+    return render(request, 'anuncios.html', content)
+
+
+# ---------- Editar e excluir ----------
+
+def editar(request, pk, model, form_class, titulo, voltar):
+    """Tela de edição usada por itens, estoques, quantidades e anúncios."""
+    objeto = get_object_or_404(model, pk=pk)
+    form = form_class(request.POST or None, request.FILES or None, instance=objeto)
+
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'Alterações salvas.')
+        return redirect(voltar)
+
+    content = {
+        'title': f'ERP - {titulo}',
+        'form': form,
+        'url_cancelar': voltar,
+    }
+    return render(request, 'cadastro.html', content)
+
+
+def excluir(request, pk, model, titulo, voltar, aviso=''):
+    """Pede confirmação e só exclui quando o formulário é enviado (POST)."""
+    objeto = get_object_or_404(model, pk=pk)
+
+    if request.method == 'POST':
+        objeto.delete()
+        messages.success(request, 'Excluído com sucesso.')
+        return redirect(voltar)
+
+    content = {
+        'title': f'ERP - {titulo}',
+        'objeto': objeto,
+        'aviso': aviso,
+        'url_cancelar': voltar,
+    }
+    return render(request, 'confirmar_exclusao.html', content)

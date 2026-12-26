@@ -1,11 +1,11 @@
-# 📦 Mini ERP
+# 🛒 Mini ERP
 
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Django](https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
 ![Bootstrap](https://img.shields.io/badge/Bootstrap-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)
 
-Sistema web de controle de estoque, iniciado no curso de Python/Django. Dá para cadastrar itens, separar as quantidades por tipo de estoque e publicar anúncios em um catálogo que mostra o que está disponível.
+Sistema web de controle de estoque, iniciado no curso de Python/Django, com exemplos de um supermercado. Dá para cadastrar itens, separar as quantidades por tipo de estoque e publicar anúncios com foto em um catálogo que mostra o que está disponível.
 
 > 🚧 Projeto em desenvolvimento.
 
@@ -19,13 +19,18 @@ Sistema web de controle de estoque, iniciado no curso de Python/Django. Dá para
 
 ![Itens separados por estoque](docs/estoques.png)
 
+**Anúncios**
+
+![Lista de anúncios](docs/anuncios.png)
+
 ## ✨ O que ele faz
 
-- Cadastro de itens com código, descrição e unidade de medida
-- Cadastro de tipos de estoque (almoxarifado, montagem etc.)
+- Cadastro de itens com código, descrição e unidade de medida, já escolhendo o estoque e a quantidade
+- Cadastro de tipos de estoque (hortifruti, padaria, bebidas etc.)
+- Edição e exclusão de itens, estoques, quantidades e anúncios, com confirmação
 - Quantidade de cada item em cada estoque
 - Lista dos itens que ainda não estão em nenhum estoque
-- Catálogo de anúncios com preço, busca e total disponível somando todos os estoques
+- Catálogo de anúncios com foto, preço, busca e total disponível somando todos os estoques
 - Painel administrativo do Django
 
 ## 🚀 Como rodar
@@ -39,13 +44,18 @@ python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 cd erp
 ..\.venv\Scripts\python manage.py migrate
+..\.venv\Scripts\python manage.py popular_mercado
 ..\.venv\Scripts\python manage.py createsuperuser
 ..\.venv\Scripts\python manage.py runserver
 ```
 
+O `popular_mercado` é opcional: ele cadastra 27 produtos de exemplo.
+
 Depois abra http://127.0.0.1:8000. Nas próximas vezes, basta abrir o `erp\start.bat`.
 
 A chave secreta do Django é criada sozinha na primeira execução e não vai para o Git.
+
+Para rodar os testes, use `..\.venv\Scripts\python manage.py test`.
 
 ## 📁 Organização
 

@@ -69,6 +69,7 @@
                     <th>Descrição</th>
                     <th class="text-end">Quantidade</th>
                     <th>Unidade</th>
+                    <th class="text-end">Ações</th>
                 </tr>
             </thead>
             <tbody>
@@ -80,10 +81,11 @@
                         {{ vinculo.quantidade|floatformat:2 }}
                     </td>
                     <td>{{ vinculo.item.unidade.codigo }}</td>
+                    {% url 'edit_item_estoque' vinculo.pk as editar %}{% url 'delete_item_estoque' vinculo.pk as excluir %}{% include '_acoes.html' %}
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="4" class="text-center">
+                    <td colspan="5" class="text-center">
                         Nenhum item neste estoque.
                     </td>
                 </tr>

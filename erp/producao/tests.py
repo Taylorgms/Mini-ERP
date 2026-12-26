@@ -1,3 +1,154 @@
-from django.test import TestCase
+import shutil
+import tempfile
+from io import BytesIO, StringIO
+from pathlib import Path
 
-# Create your tests here.
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
+from django.test import TestCase, override_settings
+from django.urls import reverse
+
+from PIL import Image
+
+from .models import Anuncio, Estoque, Item, ItemEstoque, Unidade
+
+
+class EditarExcluirTests(TestCase):
+
+    def setUp(self):
+        self.un = Unidade.objects.get(codigo='un')
+        self.item = Item.objects.create(codigo='A1', descricao='Teclado', unidade=self.un)
+        self.estoque = Estoque.objects.create(codigo='E1', descricao='Almoxarifado')
+        self.vinculo = ItemEstoque.objects.create(item=self.item, estoque=self.estoque, quantidade=5)
+        self.anuncio = Anuncio.objects.create(item=self.item, titulo='Teclado', preco=10, ativo=False)
+
+    def objetos(self):
+        return {
+            'item': self.item,
+            'estoque': self.estoque,
+            'item_estoque': self.vinculo,
+            'anuncio': self.anuncio,
+        }
+
+    def test_telas_abrem(self):
+        for nome in ('home', 'list_itens', 'list_estoques', 'list_estoque_itens', 'list_anuncios'):
+            self.assertEqual(self.client.get(reverse(nome)).status_code, 200, nome)
+        for nome, objeto in self.objetos().items():
+            for acao in ('edit', 'delete'):
+                url = reverse(f'{acao}_{nome}', args=[objeto.pk])
+                self.assertEqual(self.client.get(url).status_code, 200, url)
+
+    def test_editar_item(self):
+        self.client.post(reverse('edit_item', args=[self.item.pk]), {
+            'codigo': 'A1', 'descricao': 'Teclado novo', 'unidade': self.un.pk,
+        })
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.descricao, 'Teclado novo')
+
+    def test_editar_quantidade(self):
+        self.client.post(reverse('edit_item_estoque', args=[self.vinculo.pk]), {'quantidade': '8'})
+        self.vinculo.refresh_from_db()
+        self.assertEqual(self.vinculo.quantidade, 8)
+
+    def test_reativar_anuncio_mantendo_o_item(self):
+        self.client.post(reverse('edit_anuncio', args=[self.anuncio.pk]), {
+            'item': self.item.pk, 'titulo': 'Teclado', 'preco': '12', 'ativo': 'on',
+        })
+        self.anuncio.refresh_from_db()
+        self.assertTrue(self.anuncio.ativo)
+
+    def test_abrir_a_confirmacao_nao_exclui(self):
+        self.client.get(reverse('delete_item', args=[self.item.pk]))
+        self.assertTrue(Item.objects.filter(pk=self.item.pk).exists())
+
+    def test_excluir_vinculo_mantem_o_item(self):
+        self.client.post(reverse('delete_item_estoque', args=[self.vinculo.pk]))
+        self.assertFalse(ItemEstoque.objects.exists())
+        self.assertTrue(Item.objects.filter(pk=self.item.pk).exists())
+
+    def test_excluir_item_leva_junto_anuncio_e_quantidades(self):
+        self.client.post(reverse('delete_item', args=[self.item.pk]))
+        self.assertFalse(Anuncio.objects.exists())
+        self.assertFalse(ItemEstoque.objects.exists())
+        self.assertTrue(Estoque.objects.exists())
+
+    def test_objeto_que_nao_existe(self):
+        self.assertEqual(self.client.get(reverse('edit_item', args=[9999])).status_code, 404)
+
+
+def foto(nome='foto.png'):
+    dados = BytesIO()
+    Image.new('RGB', (20, 20), 'red').save(dados, 'PNG')
+    return SimpleUploadedFile(nome, dados.getvalue(), content_type='image/png')
+
+
+class MercadoTests(TestCase):
+
+    def setUp(self):
+        self.pasta = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.pasta, ignore_errors=True)
+        config = override_settings(MEDIA_ROOT=self.pasta)
+        config.enable()
+        self.addCleanup(config.disable)
+
+        self.un = Unidade.objects.get(codigo='un')
+        self.estoque = Estoque.objects.create(codigo='E1', descricao='Padaria')
+
+    def fotos(self):
+        return [p.name for p in Path(self.pasta).rglob('*') if p.is_file()]
+
+    def criar_anuncio(self, arquivo):
+        item = Item.objects.create(codigo='P1', descricao='Pão', unidade=self.un)
+        ItemEstoque.objects.create(item=item, estoque=self.estoque, quantidade=1)
+        resposta = self.client.post(reverse('create_anuncio'), {
+            'item': item.pk, 'titulo': '', 'preco': '5', 'ativo': 'on', 'foto': arquivo,
+        })
+        return item, resposta
+
+    def test_novo_item_ja_entra_no_estoque(self):
+        self.client.post(reverse('create_item'), {
+            'codigo': 'P1', 'descricao': 'Pão', 'unidade': self.un.pk,
+            'estoque': self.estoque.pk, 'quantidade': '12',
+        })
+        self.assertEqual(ItemEstoque.objects.get(item__codigo='P1').quantidade, 12)
+
+    def test_novo_item_sem_estoque(self):
+        self.client.post(reverse('create_item'), {'codigo': 'P1', 'descricao': 'Pão', 'unidade': self.un.pk})
+        self.assertTrue(Item.objects.filter(codigo='P1', estoques__isnull=True).exists())
+
+    def test_quantidade_exige_estoque(self):
+        self.client.post(reverse('create_item'), {
+            'codigo': 'P1', 'descricao': 'Pão', 'unidade': self.un.pk, 'quantidade': '12',
+        })
+        self.assertFalse(Item.objects.exists())
+
+    def test_foto_aparece_no_catalogo_e_some_ao_excluir(self):
+        item, _ = self.criar_anuncio(foto())
+        self.assertContains(self.client.get(reverse('home')), item.anuncio.foto.url)
+        self.client.post(reverse('delete_item', args=[item.pk]))
+        self.assertEqual(self.fotos(), [])
+
+    def test_trocar_foto_apaga_a_antiga(self):
+        item, _ = self.criar_anuncio(foto())
+        self.client.post(reverse('edit_anuncio', args=[item.anuncio.pk]), {
+            'item': item.pk, 'titulo': 'Pão', 'preco': '5', 'ativo': 'on', 'foto': foto('nova.png'),
+        })
+        self.assertEqual(self.fotos(), ['nova.png'])
+
+    def test_editar_sem_enviar_foto_mantem_a_atual(self):
+        item, _ = self.criar_anuncio(foto())
+        self.client.post(reverse('edit_anuncio', args=[item.anuncio.pk]), {
+            'item': item.pk, 'titulo': 'Pão', 'preco': '6', 'ativo': 'on',
+        })
+        self.assertEqual(self.fotos(), ['foto.png'])
+
+    def test_recusa_arquivo_que_nao_e_imagem(self):
+        self.criar_anuncio(SimpleUploadedFile('virus.png', b'nao sou imagem'))
+        self.assertFalse(Anuncio.objects.exists())
+
+    def test_popular_mercado_nao_duplica(self):
+        call_command('popular_mercado', stdout=StringIO())
+        total = Item.objects.count()
+        call_command('popular_mercado', stdout=StringIO())
+        self.assertEqual(Item.objects.count(), total)
+        self.assertEqual(Anuncio.objects.exclude(foto='').count(), total)

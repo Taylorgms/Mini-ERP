@@ -20,6 +20,7 @@
                 <li><a href="{% url 'list_estoque_itens' %}"><i class="bi bi-kanban me-1"></i>Itens por Estoque</a></li>
                 <li><a href="{% url 'list_itens' %}"><i class="bi bi-box-seam me-1"></i>Itens</a></li>
                 <li><a href="{% url 'list_estoques' %}"><i class="bi bi-archive me-1"></i>Tipos de Estoque</a></li>
+                <li><a href="{% url 'list_anuncios' %}"><i class="bi bi-megaphone me-1"></i>Anúncios</a></li>
                 <li><a href="{% url 'admin:index' %}" target="_blank"><i class="bi bi-gear me-1"></i>Admin</a></li>
                 <li class="me-4"></li>
             </ul>
@@ -27,6 +28,10 @@
     </header>
 
     <main class="container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} mt-3">{{ message }}</div>
+        {% endfor %}
+
         {% block content %}
         {% endblock %}
     </main>

@@ -1,6 +1,7 @@
 # Dados locais
 erp/chave_secreta.txt
 *.sqlite3
+erp/media/
 .env
 
 # Python
