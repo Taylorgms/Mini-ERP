@@ -1,0 +1,40 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<link rel="stylesheet" href="{% static 'main.css' %}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <title>{% block title %}ERP{% endblock %}</title>
+</head>
+<body>
+    <header class="navbar">
+        <div class="navbar-brand">
+            <a href="{% url 'home' %}" class="ms-5">ERP</a>
+        </div>
+        <nav class="navbar-menu">
+            <ul>
+                <li><a href="{% url 'home' %}"><i class="bi bi-house me-1"></i>Início</a></li>
+                <li><a href="{% url 'list_estoque_itens' %}"><i class="bi bi-kanban me-1"></i>Itens por Estoque</a></li>
+                <li><a href="{% url 'list_itens' %}"><i class="bi bi-box-seam me-1"></i>Itens</a></li>
+                <li><a href="{% url 'list_estoques' %}"><i class="bi bi-archive me-1"></i>Tipos de Estoque</a></li>
+                <li><a href="{% url 'admin:index' %}" target="_blank"><i class="bi bi-gear me-1"></i>Admin</a></li>
+                <li class="me-4"></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        {% block content %}
+        {% endblock %}
+    </main>
+	
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
+    </script>
+	
+	{% block script %}
+	{% endblock %}
+</body>
+</html>

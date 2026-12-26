@@ -1,0 +1,9 @@
+# Dados locais
+erp/chave_secreta.txt
+*.sqlite3
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
