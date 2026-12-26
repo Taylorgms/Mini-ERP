@@ -81,7 +81,7 @@ class Command(BaseCommand):
                 novos += 1
                 ItemEstoque.objects.create(item=item, estoque=estoque, quantidade=Decimal(quantidade))
                 anuncio = Anuncio(item=item, titulo=descricao, preco=Decimal(preco))
-                imagem = IMAGENS / f'{item.codigo}.png'
+                imagem = IMAGENS / f'{item.codigo}.jpg'
                 if imagem.exists():
                     with imagem.open('rb') as arquivo:
                         anuncio.foto.save(imagem.name, File(arquivo), save=False)

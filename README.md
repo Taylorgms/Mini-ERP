@@ -49,7 +49,7 @@ cd erp
 ..\.venv\Scripts\python manage.py runserver
 ```
 
-O `popular_mercado` é opcional: ele cadastra 27 produtos de exemplo.
+O `popular_mercado` é opcional: ele cadastra 27 produtos de exemplo. As fotos são de licença livre, com os [créditos aqui](erp/producao/exemplos/CREDITOS.md).
 
 Depois abra http://127.0.0.1:8000. Nas próximas vezes, basta abrir o `erp\start.bat`.
 
