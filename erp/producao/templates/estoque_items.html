@@ -34,6 +34,7 @@
                     <th>Código</th>
                     <th>Descrição</th>
                     <th>Unidade</th>
+                    <th class="text-end">Ações</th>
                 </tr>
             </thead>
             <tbody>
@@ -42,10 +43,11 @@
                     <td>{{ item.codigo }}</td>
                     <td>{{ item.descricao }}</td>
                     <td>{{ item.unidade.codigo }}</td>
+                    {% url 'edit_item' item.pk as editar %}{% url 'delete_item' item.pk as excluir %}{% include '_acoes.html' with origem='?de=estoque' %}
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="3" class="text-center">
+                    <td colspan="4" class="text-center">
                         Todos os itens já estão vinculados a um estoque.
                     </td>
                 </tr>

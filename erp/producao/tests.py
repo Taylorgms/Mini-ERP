@@ -152,3 +152,29 @@ class MercadoTests(TestCase):
         call_command('popular_mercado', stdout=StringIO())
         self.assertEqual(Item.objects.count(), total)
         self.assertEqual(Anuncio.objects.exclude(foto='').count(), total)
+
+
+class ItemSemEstoqueTests(TestCase):
+    def setUp(self):
+        unidade = Unidade.objects.first()
+        self.item = Item.objects.create(codigo='SEM-1', descricao='Solto', unidade=unidade)
+        self.tela = reverse('list_estoque_itens')
+
+    def test_quadro_sem_cadastro_tem_editar_e_excluir(self):
+        pagina = self.client.get(self.tela)
+        for rota in ('edit_item', 'delete_item'):
+            self.assertContains(pagina, reverse(rota, args=[self.item.pk]) + '?de=estoque')
+
+    def test_editar_volta_para_itens_por_estoque(self):
+        resposta = self.client.post(
+            reverse('edit_item', args=[self.item.pk]) + '?de=estoque',
+            {'codigo': 'SEM-1', 'descricao': 'Mudou', 'unidade': self.item.unidade_id},
+        )
+        self.assertRedirects(resposta, self.tela)
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.descricao, 'Mudou')
+
+    def test_excluir_volta_para_itens_por_estoque(self):
+        resposta = self.client.post(reverse('delete_item', args=[self.item.pk]) + '?de=estoque')
+        self.assertRedirects(resposta, self.tela)
+        self.assertFalse(Item.objects.filter(pk=self.item.pk).exists())

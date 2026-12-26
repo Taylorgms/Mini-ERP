@@ -185,8 +185,14 @@ def list_anuncios(request):
 
 # ---------- Editar e excluir ----------
 
+def tela_de_volta(request, padrao):
+    """Quem veio da tela Itens por Estoque (?de=estoque) volta para ela."""
+    return 'list_estoque_itens' if request.GET.get('de') == 'estoque' else padrao
+
+
 def editar(request, pk, model, form_class, titulo, voltar):
     """Tela de edição usada por itens, estoques, quantidades e anúncios."""
+    voltar = tela_de_volta(request, voltar)
     objeto = get_object_or_404(model, pk=pk)
     form = form_class(request.POST or None, request.FILES or None, instance=objeto)
 
@@ -205,6 +211,7 @@ def editar(request, pk, model, form_class, titulo, voltar):
 
 def excluir(request, pk, model, titulo, voltar, aviso=''):
     """Pede confirmação e só exclui quando o formulário é enviado (POST)."""
+    voltar = tela_de_volta(request, voltar)
     objeto = get_object_or_404(model, pk=pk)
 
     if request.method == 'POST':
