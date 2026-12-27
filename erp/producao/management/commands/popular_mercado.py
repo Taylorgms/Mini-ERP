@@ -10,15 +10,16 @@ from producao.models import Anuncio, Estoque, Item, ItemEstoque, Unidade
 IMAGENS = Path(__file__).resolve().parents[2] / 'exemplos'
 
 # código do estoque: (nome, [(descrição, unidade, quantidade, preço)])
+# Quantidade None: o item fica sem estoque, no quadro "Sem Cadastro"
 MERCADO = {
     'HOR': ('Hortifruti', [
         ('Banana prata', 'kg', '45', '6.99'),
         ('Maçã gala', 'kg', '38', '9.99'),
         ('Tomate', 'kg', '30', '8.49'),
         ('Cenoura', 'kg', '25', '5.49'),
-        ('Laranja pera', 'kg', '0', '4.99'),
-        ('Abacaxi', 'un', '0', '8.99'),
-        ('Morango 250 g', 'un', '0', '12.90'),
+        ('Laranja pera', 'kg', None, '4.99'),
+        ('Abacaxi', 'un', None, '8.99'),
+        ('Morango 250 g', 'un', None, '12.90'),
     ]),
     'PAD': ('Padaria', [
         ('Pão francês', 'kg', '20', '16.90'),
@@ -82,7 +83,8 @@ class Command(BaseCommand):
                     continue  # já existe: não mexe no que foi alterado
 
                 novos += 1
-                ItemEstoque.objects.create(item=item, estoque=estoque, quantidade=Decimal(quantidade))
+                if quantidade is not None:
+                    ItemEstoque.objects.create(item=item, estoque=estoque, quantidade=Decimal(quantidade))
                 anuncio = Anuncio(item=item, titulo=descricao, preco=Decimal(preco))
                 imagem = IMAGENS / f'{item.codigo}.jpg'
                 if imagem.exists():

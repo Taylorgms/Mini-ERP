@@ -146,6 +146,11 @@ class MercadoTests(TestCase):
         self.criar_anuncio(SimpleUploadedFile('virus.png', b'nao sou imagem'))
         self.assertFalse(Anuncio.objects.exists())
 
+    def test_popular_mercado_deixa_tres_itens_sem_cadastro(self):
+        call_command('popular_mercado', stdout=StringIO())
+        itens = self.client.get(reverse('list_estoque_itens')).context['itens']
+        self.assertEqual([i.codigo for i in itens], ['HOR-005', 'HOR-006', 'HOR-007'])
+
     def test_popular_mercado_nao_duplica(self):
         call_command('popular_mercado', stdout=StringIO())
         total = Item.objects.count()
