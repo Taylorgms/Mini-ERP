@@ -49,13 +49,16 @@ cd Mini-ERP
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 cd erp
-..\.venv\Scripts\python manage.py migrate
-..\.venv\Scripts\python manage.py popular_mercado
+copy banco_exemplo.sqlite3 db.sqlite3
 ..\.venv\Scripts\python manage.py createsuperuser
 ..\.venv\Scripts\python manage.py runserver
 ```
 
-O `popular_mercado` é opcional: ele cadastra 30 produtos de exemplo. As fotos são de licença livre, com os [créditos aqui](erp/producao/exemplos/CREDITOS.md).
+O `banco_exemplo.sqlite3` já vem com 30 produtos, os estoques e os anúncios com foto. Ele não tem nenhum usuário: o `createsuperuser` cria o seu, para entrar no Admin.
+
+Prefere começar do zero? No lugar do `copy`, rode `python manage.py migrate` (e `python manage.py popular_mercado`, se quiser os produtos de exemplo).
+
+As fotos são de licença livre, com os [créditos aqui](erp/producao/exemplos/CREDITOS.md).
 
 Depois abra http://127.0.0.1:8000. Nas próximas vezes, basta abrir o `erp\start.bat`.
 

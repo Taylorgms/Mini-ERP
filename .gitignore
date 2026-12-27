@@ -1,7 +1,8 @@
 # Dados locais
 erp/chave_secreta.txt
+# O banco de verdade tem usuários e senhas: só vai a cópia de exemplo, sem eles
 *.sqlite3
-erp/media/
+!erp/banco_exemplo.sqlite3
 .env
 
 # Python
