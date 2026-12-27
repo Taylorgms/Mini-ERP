@@ -16,6 +16,9 @@ MERCADO = {
         ('Maçã gala', 'kg', '38', '9.99'),
         ('Tomate', 'kg', '30', '8.49'),
         ('Cenoura', 'kg', '25', '5.49'),
+        ('Laranja pera', 'kg', '0', '4.99'),
+        ('Abacaxi', 'un', '0', '8.99'),
+        ('Morango 250 g', 'un', '0', '12.90'),
     ]),
     'PAD': ('Padaria', [
         ('Pão francês', 'kg', '20', '16.90'),

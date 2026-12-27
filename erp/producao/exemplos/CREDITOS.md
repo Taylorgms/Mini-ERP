@@ -21,6 +21,9 @@ Fotos de licença livre, do Wikimedia Commons e de acervos encontrados pelo Open
 | HOR-002.jpg | [Green and red apples reflection on glass](https://www.flickr.com/photos/65798313@N06/6404975957) | Picdrome Public Domain Pictures | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | HOR-003.jpg | [Fresh ripe tomatoes clustered together](https://www.rawpixel.com/image/6091834/tomatoes) | não informado | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | HOR-004.jpg | [Carrot Vegetables](https://stocksnap.io/photo/carrot-vegetables-VXT0GH53QR) | Suzy Hazelwood | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| HOR-005.jpg | [Ambersweet oranges](https://commons.wikimedia.org/wiki/File:Ambersweet_oranges.jpg) | não informado | Domínio público |
+| HOR-006.jpg | [01283jfQueen Formosa pineapple Philippines Apolonio Samson Market Quezon Cityfvf 21](https://commons.wikimedia.org/wiki/File:01283jfQueen_Formosa_pineapple_Philippines_Apolonio_Samson_Market_Quezon_Cityfvf_21.jpg) | Judgefloro | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| HOR-007.jpg | [Strawberries-1239306](https://commons.wikimedia.org/wiki/File:Strawberries-1239306.jpg) | Robert Owen-Wahl (Meditations) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | LIM-001.jpg | [Afwasmiddel Una Aldi](https://commons.wikimedia.org/wiki/File:Afwasmiddel_Una_Aldi.JPG) | Onderwijsgek | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | LIM-002.jpg | [Cleaning sponge](https://commons.wikimedia.org/wiki/File:Cleaning_sponge.jpg) | Jiafei Slay Queen | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | LIM-003.jpg | [Hue Vietnam Broom-in-Càn-Thành-Palace-01](https://commons.wikimedia.org/wiki/File:Hue_Vietnam_Broom-in-C%C3%A0n-Th%C3%A0nh-Palace-01.jpg) | CEphoto, Uwe Aranas | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
