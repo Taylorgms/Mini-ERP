@@ -1,44 +1,94 @@
+import unicodedata
+
 from django.contrib import messages
-from django.db.models import Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from .models import Item, Estoque, ItemEstoque, Anuncio
 from .forms import NovoItemForm, EstoqueForm, ItemEstoqueForm, AnuncioForm
 
-def home(request):
-    busca = request.GET.get('q', '').strip()
+ORDENS = {
+    'nome': ('Nome (A a Z)', lambda a: sem_acento(a.titulo), False),
+    'menor': ('Menor preço', lambda a: a.preco, False),
+    'maior': ('Maior preço', lambda a: a.preco, True),
+    'recentes': ('Mais recentes', lambda a: a.criado_em, True),
+}
 
-    anuncios = (
-        Anuncio.objects
-        .filter(ativo=True)
+
+def sem_acento(texto):
+    """'Maçã' vira 'maca', para a busca achar com ou sem acento."""
+    decomposto = unicodedata.normalize('NFD', texto.casefold())
+    return ''.join(letra for letra in decomposto if not unicodedata.combining(letra))
+
+
+def filtrar_anuncios(request, anuncios):
+    """Aplica a busca e a categoria da URL. A categoria é o tipo de estoque do item."""
+    busca = request.GET.get('q', '').strip()
+    categoria = request.GET.get('categoria', '')
+
+    anuncios = list(
+        anuncios
         .select_related('item__unidade')
-        .order_by('-criado_em')
+        .prefetch_related('item__vinculos_estoque__estoque')
     )
 
-    if busca:
-        anuncios = anuncios.filter(
-            Q(titulo__icontains=busca) | Q(item__codigo__icontains=busca)
-        )
-
-    # Quantidade total de cada item somando todos os estoques
-    totais = {
-        linha['item_id']: linha['total']
-        for linha in ItemEstoque.objects
-            .values('item_id')
-            .annotate(total=Sum('quantidade'))
-    }
-
-    anuncios = list(anuncios)
     for anuncio in anuncios:
-        anuncio.total_estoque = totais.get(anuncio.item_id) or 0
+        vinculos = anuncio.item.vinculos_estoque.all()
+        anuncio.total_estoque = sum(v.quantidade for v in vinculos)
+        anuncio.categorias = sorted({v.estoque for v in vinculos}, key=lambda e: e.descricao)
 
-    content = {
-        'title': 'ERP - Catálogo',
+    if busca:
+        procurado = sem_acento(busca)
+        anuncios = [
+            a for a in anuncios
+            if procurado in sem_acento(f'{a.titulo} {a.item.codigo} {a.item.descricao}')
+        ]
+
+    # Quem está disponível aparece antes de quem acabou
+    anuncios.sort(key=lambda a: (a.total_estoque <= 0, sem_acento(a.titulo)))
+
+    secoes = {}
+    for anuncio in anuncios:
+        for estoque in anuncio.categorias:
+            secoes.setdefault(estoque.codigo, {
+                'codigo': estoque.codigo, 'nome': estoque.descricao, 'anuncios': [],
+            })['anuncios'].append(anuncio)
+    secoes = sorted(secoes.values(), key=lambda secao: sem_acento(secao['nome']))
+
+    sem_categoria = [a for a in anuncios if not a.categorias]
+    if sem_categoria:
+        secoes.append({'codigo': 'outros', 'nome': 'Outros', 'anuncios': sem_categoria})
+
+    total = len(anuncios)
+    if categoria:
+        atual = next((s for s in secoes if s['codigo'] == categoria), None)
+        anuncios = atual['anuncios'] if atual else []
+
+    return {
         'anuncios': anuncios,
+        'secoes': secoes,
+        'total': total,
         'busca': busca,
+        'categoria': categoria,
     }
-    return render(request, 'home.html', content)
 
-    
+
+def home(request):
+    content = filtrar_anuncios(request, Anuncio.objects.filter(ativo=True))
+    ordem = request.GET.get('ordem', '')
+
+    if ordem in ORDENS:
+        _, chave, inverter = ORDENS[ordem]
+        content['anuncios'] = sorted(content['anuncios'], key=chave, reverse=inverter)
+    else:
+        ordem = ''
+
+    content.update({
+        'title': 'ERP - Store',
+        'ordem': ordem,
+        'ordens': [(codigo, dados[0]) for codigo, dados in ORDENS.items()],
+        # Sem filtro nenhum, a loja aparece dividida por categoria
+        'por_secao': not (content['busca'] or content['categoria'] or ordem),
+    })
+    return render(request, 'home.html', content)
 
 
 def list_itens(request):
@@ -176,10 +226,16 @@ def create_anuncio(request):
 
 
 def list_anuncios(request):
-    content = {
-        'title': 'ERP - Anúncios',
-        'anuncios': Anuncio.objects.select_related('item').order_by('titulo'),
-    }
+    situacao = request.GET.get('situacao', '')
+    anuncios = Anuncio.objects.all()
+
+    if situacao in ('ativos', 'inativos'):
+        anuncios = anuncios.filter(ativo=situacao == 'ativos')
+    else:
+        situacao = ''
+
+    content = filtrar_anuncios(request, anuncios)
+    content.update({'title': 'ERP - Anúncios', 'situacao': situacao})
     return render(request, 'anuncios.html', content)
 
 

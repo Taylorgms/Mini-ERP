@@ -6,7 +6,7 @@
 
 {% block content %}
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="pagina-topo">
     <h1>Anúncios</h1>
 
     <a href="{% url 'create_anuncio' %}" class="btn btn-primary">
@@ -14,43 +14,75 @@
     </a>
 </div>
 
-<table class="table table-striped table-hover">
-    <thead>
-        <tr>
-            <th>Foto</th>
-            <th>Título</th>
-            <th>Item</th>
-            <th class="text-end">Preço</th>
-            <th>Situação</th>
-            <th class="text-end">Ações</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for anuncio in anuncios %}
-        <tr>
-            <td>
-                {% if anuncio.foto %}
-                <img src="{{ anuncio.foto.url }}" alt="" class="produto-miniatura" loading="lazy">
-                {% endif %}
-            </td>
-            <td>{{ anuncio.titulo }}</td>
-            <td>{{ anuncio.item }}</td>
-            <td class="text-end">R$ {{ anuncio.preco|floatformat:2 }}</td>
-            <td>
-                {% if anuncio.ativo %}
-                <span class="badge text-bg-success">Ativo</span>
-                {% else %}
-                <span class="badge text-bg-secondary">Inativo</span>
-                {% endif %}
-            </td>
-            {% url 'edit_anuncio' anuncio.pk as editar %}{% url 'delete_anuncio' anuncio.pk as excluir %}{% include '_acoes.html' %}
-        </tr>
-        {% empty %}
-        <tr>
-            <td colspan="6" class="text-center">Nenhum anúncio cadastrado.</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+<form method="get" class="filtros mb-3">
+    {% if categoria %}<input type="hidden" name="categoria" value="{{ categoria }}">{% endif %}
+    <div class="input-group">
+        <input type="search" name="q" value="{{ busca }}" class="form-control"
+               placeholder="Buscar anúncio ou código" aria-label="Buscar anúncio ou código">
+        <button class="btn btn-primary" type="submit" aria-label="Buscar"><i class="bi bi-search"></i></button>
+    </div>
+    <select name="situacao" class="form-select" aria-label="Situação" onchange="this.form.submit()">
+        <option value="">Ativos e inativos</option>
+        <option value="ativos" {% if situacao == 'ativos' %}selected{% endif %}>Só ativos</option>
+        <option value="inativos" {% if situacao == 'inativos' %}selected{% endif %}>Só inativos</option>
+    </select>
+</form>
+
+{% include '_categorias.html' %}
+
+<div class="card table-responsive">
+    <table class="table table-sm table-hover align-middle mb-0 tabela-anuncios">
+        <thead>
+            <tr>
+                <th colspan="2">Produto</th>
+                <th>Categoria</th>
+                <th class="text-end">Preço</th>
+                <th class="text-end">Estoque</th>
+                <th>Situação</th>
+                <th class="text-end">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for anuncio in anuncios %}
+            <tr>
+                <td class="coluna-foto">
+                    {% if anuncio.foto %}
+                    <img src="{{ anuncio.foto.url }}" alt="" class="produto-miniatura" loading="lazy">
+                    {% else %}
+                    <div class="produto-miniatura produto-sem-foto"><i class="bi bi-image"></i></div>
+                    {% endif %}
+                </td>
+                <td>
+                    <strong>{{ anuncio.titulo }}</strong>
+                    <div class="produto-codigo">{{ anuncio.item.codigo }}</div>
+                </td>
+                <td>{% for estoque in anuncio.categorias %}{{ estoque.descricao }}{% if not forloop.last %}, {% endif %}{% empty %}Outros{% endfor %}</td>
+                <td class="text-end text-nowrap">R$ {{ anuncio.preco|floatformat:"2g" }}</td>
+                <td class="text-end text-nowrap">
+                    {% if anuncio.total_estoque > 0 %}
+                    {{ anuncio.total_estoque|floatformat }} {{ anuncio.item.unidade.codigo }}
+                    {% else %}
+                    <span class="produto-estoque acabou">Esgotado</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if anuncio.ativo %}
+                    <span class="badge text-bg-success">Ativo</span>
+                    {% else %}
+                    <span class="badge text-bg-secondary">Inativo</span>
+                    {% endif %}
+                </td>
+                {% url 'edit_anuncio' anuncio.pk as editar %}{% url 'delete_anuncio' anuncio.pk as excluir %}{% include '_acoes.html' %}
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" class="text-center py-4">
+                    {% if busca or categoria or situacao %}Nenhum anúncio encontrado. <a href="{% url 'list_anuncios' %}">Limpar filtros</a>{% else %}Nenhum anúncio cadastrado.{% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
 
 {% endblock %}

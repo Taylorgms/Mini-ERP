@@ -6,81 +6,54 @@
 
 {% block content %}
 
-<form method="get" class="catalogo-busca mb-4">
-    <div class="input-group">
-        <input
-            type="text"
-            name="q"
-            value="{{ busca }}"
-            class="form-control"
-            placeholder="Buscar anúncios..."
-        >
-        <button class="btn btn-light" type="submit">
-            <i class="bi bi-search"></i>
-        </button>
-    </div>
-</form>
+<div class="pagina-topo">
+    <h1>Store</h1>
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h4 class="m-0">
-        {% if busca %}
-            Resultados para "{{ busca }}"
-        {% else %}
-            Anúncios
-        {% endif %}
-    </h4>
-</div>
-
-<div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3">
-    {% for anuncio in anuncios %}
-    <div class="col">
-        <div class="card produto-card h-100">
-            {% if anuncio.foto %}
-            <img src="{{ anuncio.foto.url }}" alt="{{ anuncio.titulo }}" class="produto-foto" loading="lazy">
-            {% else %}
-            <div class="produto-foto produto-sem-foto"><i class="bi bi-image"></i></div>
-            {% endif %}
-
-            <div class="card-body d-flex flex-column">
-                <p class="produto-titulo mb-2">{{ anuncio.titulo }}</p>
-
-                <div class="produto-preco">
-                    R$ {{ anuncio.preco|floatformat:2 }}
-                    <small>/ {{ anuncio.item.unidade.codigo }}</small>
-                </div>
-
-                <div class="mt-2">
-                    {% if anuncio.total_estoque > 0 %}
-                        <span class="text-success fw-semibold">
-                            <i class="bi bi-check-circle"></i>
-                            {{ anuncio.total_estoque|floatformat:0 }} {{ anuncio.item.unidade.codigo }} disponível
-                        </span>
-                    {% else %}
-                        <span class="text-danger fw-semibold">
-                            <i class="bi bi-x-circle"></i> Sem estoque
-                        </span>
-                    {% endif %}
-                </div>
-
-                <div class="produto-codigo mt-auto pt-2">
-                    Cód. {{ anuncio.item.codigo }}
-                </div>
-            </div>
-
+    <form method="get" class="filtros">
+        {% if categoria %}<input type="hidden" name="categoria" value="{{ categoria }}">{% endif %}
+        <div class="input-group">
+            <input type="search" name="q" value="{{ busca }}" class="form-control"
+                   placeholder="Buscar produto ou código" aria-label="Buscar produto ou código">
+            <button class="btn btn-primary" type="submit" aria-label="Buscar"><i class="bi bi-search"></i></button>
         </div>
-    </div>
-    {% empty %}
-    <div class="col-12">
-        <p class="text-center text-muted my-5">
-            Nenhum anúncio publicado ainda.
-        </p>
-    </div>
-    {% endfor %}
+        <select name="ordem" class="form-select" aria-label="Ordenar" onchange="this.form.submit()">
+            <option value="">Ordenar</option>
+            {% for codigo, nome in ordens %}
+            <option value="{{ codigo }}" {% if ordem == codigo %}selected{% endif %}>{{ nome }}</option>
+            {% endfor %}
+        </select>
+    </form>
 </div>
 
-{% endblock %}
+{% include '_categorias.html' %}
 
-{% block script %}
-<script>
-</script>
+{% if not anuncios %}
+<div class="vazio">
+    <i class="bi bi-basket"></i>
+    {% if busca or categoria %}
+    <p>Nenhum produto encontrado{% if busca %} para "{{ busca }}"{% endif %}.</p>
+    <a href="{% url 'home' %}" class="btn btn-outline-primary">Ver todos os produtos</a>
+    {% else %}
+    <p>Nenhum anúncio publicado ainda.</p>
+    <a href="{% url 'create_anuncio' %}" class="btn btn-primary">Criar anúncio</a>
+    {% endif %}
+</div>
+
+{% elif por_secao %}
+{% for secao in secoes %}
+<section class="secao">
+    <h2>{{ secao.nome }}</h2>
+    <div class="row row-cols-2 row-cols-md-4 row-cols-xl-5 row-cols-xxl-6 g-2">
+        {% for anuncio in secao.anuncios %}{% include '_produto.html' %}{% endfor %}
+    </div>
+</section>
+{% endfor %}
+
+{% else %}
+{% if busca %}<p class="resultado">Resultados para "{{ busca }}": {{ anuncios|length }}. <a href="{% querystring q=None %}">Limpar busca</a></p>{% endif %}
+<div class="row row-cols-2 row-cols-md-4 row-cols-xl-5 row-cols-xxl-6 g-2">
+    {% for anuncio in anuncios %}{% include '_produto.html' %}{% endfor %}
+</div>
+{% endif %}
+
 {% endblock %}

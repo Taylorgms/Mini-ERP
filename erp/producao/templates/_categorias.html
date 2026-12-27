@@ -1,0 +1,6 @@
+<nav class="categorias" aria-label="Categorias">
+    <a href="{% querystring categoria=None %}" class="{% if not categoria %}ativo{% endif %}">Todos <span>{{ total }}</span></a>
+    {% for secao in secoes %}
+    <a href="{% querystring categoria=secao.codigo %}" class="{% if categoria == secao.codigo %}ativo{% endif %}">{{ secao.nome }} <span>{{ secao.anuncios|length }}</span></a>
+    {% endfor %}
+</nav>

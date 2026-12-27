@@ -178,3 +178,51 @@ class ItemSemEstoqueTests(TestCase):
         resposta = self.client.post(reverse('delete_item', args=[self.item.pk]) + '?de=estoque')
         self.assertRedirects(resposta, self.tela)
         self.assertFalse(Item.objects.filter(pk=self.item.pk).exists())
+
+
+class StoreTests(TestCase):
+    def setUp(self):
+        self.un = Unidade.objects.get(codigo='un')
+        self.frutas = Estoque.objects.create(codigo='FRU', descricao='Frutas')
+        self.bebidas = Estoque.objects.create(codigo='BEB', descricao='Bebidas')
+        self.maca = self.anunciar('F1', 'Maçã', '9.00', self.frutas, 10)
+        self.uva = self.anunciar('F2', 'Uva', '5.00', self.frutas, 0)
+        self.suco = self.anunciar('B1', 'Suco', '7.00', self.bebidas, 3)
+        self.solto = self.anunciar('X1', 'Brinde', '1.00')
+
+    def anunciar(self, codigo, titulo, preco, estoque=None, quantidade=0):
+        item = Item.objects.create(codigo=codigo, descricao=titulo, unidade=self.un)
+        if estoque:
+            ItemEstoque.objects.create(item=item, estoque=estoque, quantidade=quantidade)
+        return Anuncio.objects.create(item=item, titulo=titulo, preco=preco)
+
+    def ver(self, rota='home', **filtros):
+        return self.client.get(reverse(rota), filtros).context
+
+    def titulos(self, rota='home', **filtros):
+        return [a.titulo for a in self.ver(rota, **filtros)['anuncios']]
+
+    def test_loja_separa_por_categoria(self):
+        contexto = self.ver()
+        self.assertTrue(contexto['por_secao'])
+        self.assertEqual([s['nome'] for s in contexto['secoes']], ['Bebidas', 'Frutas', 'Outros'])
+
+    def test_filtra_por_categoria_com_esgotado_no_fim(self):
+        self.assertEqual(self.titulos(categoria='FRU'), ['Maçã', 'Uva'])
+        self.assertEqual(self.titulos(categoria='outros'), ['Brinde'])
+        self.assertEqual(self.titulos(categoria='nao-existe'), [])
+
+    def test_busca_ignora_acento_e_maiuscula(self):
+        self.assertEqual(self.titulos(q='MACA'), ['Maçã'])
+        self.assertEqual(self.titulos(q='b1'), ['Suco'])
+
+    def test_ordena_por_preco(self):
+        self.assertEqual(self.titulos(ordem='menor'), ['Brinde', 'Uva', 'Suco', 'Maçã'])
+        self.assertEqual(self.titulos(ordem='maior')[0], 'Maçã')
+
+    def test_inativo_some_da_loja_e_continua_na_lista_de_anuncios(self):
+        Anuncio.objects.filter(pk=self.suco.pk).update(ativo=False)
+        self.assertNotIn('Suco', self.titulos())
+        self.assertEqual(self.titulos('list_anuncios', situacao='inativos'), ['Suco'])
+        self.assertNotIn('Suco', self.titulos('list_anuncios', situacao='ativos'))
+        self.assertEqual(len(self.titulos('list_anuncios')), 4)

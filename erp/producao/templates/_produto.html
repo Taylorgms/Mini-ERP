@@ -1,0 +1,27 @@
+<div class="col">
+    <article class="card produto-card h-100 {% if anuncio.total_estoque <= 0 %}esgotado{% endif %}">
+        {% if anuncio.foto %}
+        <img src="{{ anuncio.foto.url }}" alt="{{ anuncio.titulo }}" class="produto-foto" loading="lazy">
+        {% else %}
+        <div class="produto-foto produto-sem-foto"><i class="bi bi-image"></i></div>
+        {% endif %}
+
+        <div class="card-body p-2 d-flex flex-column">
+            <h3 class="produto-titulo">{{ anuncio.titulo }}</h3>
+            <div class="produto-codigo mb-1">{{ anuncio.item.codigo }}</div>
+            {% if anuncio.descricao %}<p class="produto-descricao">{{ anuncio.descricao }}</p>{% endif %}
+
+            <div class="mt-auto">
+                <div class="produto-preco">
+                    R$ {{ anuncio.preco|floatformat:"2g" }}
+                    <small>/ {{ anuncio.item.unidade.codigo }}</small>
+                </div>
+                {% if anuncio.total_estoque > 0 %}
+                <div class="produto-estoque">{{ anuncio.total_estoque|floatformat }} {{ anuncio.item.unidade.codigo }} em estoque</div>
+                {% else %}
+                <div class="produto-estoque acabou">Esgotado</div>
+                {% endif %}
+            </div>
+        </div>
+    </article>
+</div>

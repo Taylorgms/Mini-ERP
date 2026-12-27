@@ -11,9 +11,9 @@ Sistema web de controle de estoque, iniciado no curso de Python/Django, com exem
 
 ## 📸 Telas
 
-**Catálogo de anúncios**
+**Store**
 
-![Catálogo de anúncios](docs/catalogo.png)
+![Store dividida por categoria](docs/catalogo.png)
 
 **Itens por estoque**
 
@@ -30,6 +30,7 @@ Sistema web de controle de estoque, iniciado no curso de Python/Django, com exem
 - Edição e exclusão de itens, estoques, quantidades e anúncios, com confirmação
 - Quantidade de cada item em cada estoque
 - Lista dos itens que ainda não estão em nenhum estoque
+- Store dividida por categoria, com busca que ignora acentos, filtro e ordenação
 - Catálogo de anúncios com foto, preço, busca e total disponível somando todos os estoques
 - Painel administrativo do Django
 

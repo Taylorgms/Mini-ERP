@@ -4,30 +4,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="stylesheet" href="{% static 'main.css' %}">
+	<link rel="stylesheet" href="{% static 'main.css' %}?v=3">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
     <title>{% block title %}ERP{% endblock %}</title>
 </head>
 <body>
-    <header class="navbar">
-        <div class="navbar-brand">
-            <a href="{% url 'home' %}" class="ms-5">ERP</a>
-        </div>
-        <nav class="navbar-menu">
-            <ul>
-                <li><a href="{% url 'home' %}"><i class="bi bi-house me-1"></i>Início</a></li>
-                <li><a href="{% url 'list_estoque_itens' %}"><i class="bi bi-kanban me-1"></i>Itens por Estoque</a></li>
-                <li><a href="{% url 'list_itens' %}"><i class="bi bi-box-seam me-1"></i>Itens</a></li>
-                <li><a href="{% url 'list_estoques' %}"><i class="bi bi-archive me-1"></i>Tipos de Estoque</a></li>
-                <li><a href="{% url 'list_anuncios' %}"><i class="bi bi-megaphone me-1"></i>Anúncios</a></li>
-                <li><a href="{% url 'admin:index' %}" target="_blank"><i class="bi bi-gear me-1"></i>Admin</a></li>
-                <li class="me-4"></li>
-            </ul>
-        </nav>
-    </header>
+    <aside class="lateral">
+        {% with rota=request.resolver_match.url_name %}
+        <a href="{% url 'home' %}" class="lateral-marca">ERP</a>
 
-    <main class="container">
+        <nav aria-label="Menu principal">
+            <a href="{% url 'home' %}" class="lateral-store {% if rota == 'home' %}ativo{% endif %}"><i class="bi bi-shop"></i> Store</a>
+
+            <span class="lateral-grupo">Estoque</span>
+            <a href="{% url 'list_estoque_itens' %}" {% if rota == 'list_estoque_itens' %}class="ativo"{% endif %}><i class="bi bi-kanban"></i> Itens por Estoque</a>
+            <a href="{% url 'list_itens' %}" {% if rota == 'list_itens' %}class="ativo"{% endif %}><i class="bi bi-box-seam"></i> Itens</a>
+            <a href="{% url 'list_estoques' %}" {% if rota == 'list_estoques' %}class="ativo"{% endif %}><i class="bi bi-archive"></i> Tipos de Estoque</a>
+
+            <span class="lateral-grupo">Vendas</span>
+            <a href="{% url 'list_anuncios' %}" {% if rota == 'list_anuncios' %}class="ativo"{% endif %}><i class="bi bi-megaphone"></i> Anúncios</a>
+
+            <span class="lateral-grupo">Sistema</span>
+            <a href="{% url 'admin:index' %}" target="_blank"><i class="bi bi-gear"></i> Admin</a>
+        </nav>
+        {% endwith %}
+    </aside>
+
+    <main class="conteudo">
         {% for message in messages %}
         <div class="alert alert-{{ message.tags }} mt-3">{{ message }}</div>
         {% endfor %}
