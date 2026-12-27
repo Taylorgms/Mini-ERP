@@ -4,11 +4,13 @@
 {{ title }}
 {% endblock %}
 
+{% block trilha %}<a href="{% url url_cancelar %}">{{ nome_voltar }}</a> <i class="bi bi-chevron-right"></i> <span>{{ titulo }}</span>{% endblock %}
+
 {% block content %}
 
 <div class="card border-danger">
     <div class="card-header">
-        <h4 class="mb-0">{{ title }}</h4>
+        <h4 class="mb-0">{{ titulo }}</h4>
     </div>
 
     <div class="card-body">
@@ -20,8 +22,8 @@
 
         <form method="post">
             {% csrf_token %}
-            <button type="submit" class="btn btn-danger">Sim, excluir</button>
-            <a href="{% url url_cancelar %}" class="btn btn-secondary">Cancelar</a>
+            <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Sim, excluir</button>
+            <a href="{% url url_cancelar %}" class="btn btn-light">Cancelar</a>
         </form>
     </div>
 </div>

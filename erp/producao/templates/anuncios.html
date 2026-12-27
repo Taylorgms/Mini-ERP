@@ -4,13 +4,15 @@
 {{ title }}
 {% endblock %}
 
+{% block trilha %}Vendas <i class="bi bi-chevron-right"></i> <span>Anúncios</span>{% endblock %}
+
 {% block content %}
 
 <div class="pagina-topo">
-    <h1>Anúncios</h1>
+    <h1>Anúncios <small>{{ anuncios|length }} registro{{ anuncios|length|pluralize }}</small></h1>
 
     <a href="{% url 'create_anuncio' %}" class="btn btn-primary">
-        <i class="bi bi-plus-lg"></i> Criar anúncio
+        <i class="bi bi-plus-lg"></i> Novo anúncio
     </a>
 </div>
 

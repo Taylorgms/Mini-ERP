@@ -1,0 +1,12 @@
+<div class="dropdown">
+    <button class="btn btn-dark dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-plus-lg"></i> Novo
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end menu-novo">
+        <li><a class="dropdown-item" href="{% url 'create_item' %}"><i class="bi bi-box-seam"></i> Item</a></li>
+        <li><a class="dropdown-item" href="{% url 'create_item_estoque' %}"><i class="bi bi-link-45deg"></i> Vínculo com estoque</a></li>
+        <li><a class="dropdown-item" href="{% url 'create_estoque' %}"><i class="bi bi-archive"></i> Tipo de estoque</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item" href="{% url 'create_anuncio' %}"><i class="bi bi-megaphone"></i> Anúncio</a></li>
+    </ul>
+</div>

@@ -1,67 +1,55 @@
 {% extends 'base.html' %}
 
-{% block title %}
-{{ title }}
-{% endblock %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block trilha %}<a href="{% url url_cancelar %}">{{ nome_voltar }}</a> <i class="bi bi-chevron-right"></i> <span>{{ titulo }}</span>{% endblock %}
 
 {% block content %}
 
-<div class="card">
+<h1 class="mb-3">{{ titulo }}</h1>
 
-    <div class="card-header">
-        <h4 class="mb-0">{{ title }}</h4>
-    </div>
+<form method="post" enctype="multipart/form-data" class="formulario">
+    {% csrf_token %}
 
-    <div class="card-body">
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+    {% endif %}
 
-        <form method="post" enctype="multipart/form-data">
+    {% for bloco, campos in form.blocos %}
+    <section class="card mb-3">
+        <h2 class="card-header">{{ bloco }}</h2>
 
-            {% csrf_token %}
-
-            {% if form.non_field_errors %}
-                <div class="alert alert-danger">
-                    {{ form.non_field_errors }}
-                </div>
-            {% endif %}
-
-            {% for field in form %}
-                <div class="mb-3">
-                    <label class="form-label"
-                           for="{{ field.id_for_label }}">
-                        {{ field.label }}
-                    </label>
-
+        <div class="card-body formulario-campos">
+            {% for field in campos %}
+            <div class="campo campo-{{ field.name }}">
+                {% if field.widget_type == 'checkbox' %}
+                <div class="form-check form-switch">
                     {{ field }}
-
-                    {% if field.help_text %}
-                        <div class="form-text">
-                            {{ field.help_text }}
-                        </div>
-                    {% endif %}
-
-                    {% for error in field.errors %}
-                        <div class="text-danger">
-                            {{ error }}
-                        </div>
-                    {% endfor %}
+                    <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
                 </div>
+                {% else %}
+                <label class="form-label" for="{{ field.id_for_label }}">
+                    {{ field.label }}{% if field.field.required %} <span class="obrigatorio" title="Obrigatório">*</span>{% endif %}
+                </label>
+                {{ field }}
+                {% endif %}
+
+                {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                {% for error in field.errors %}<div class="text-danger">{{ error }}</div>{% endfor %}
+            </div>
             {% endfor %}
+        </div>
+    </section>
+    {% endfor %}
 
-            <button type="submit" class="btn btn-primary">
-                Salvar
-            </button>
-
-            {% if url_cancelar %}
-            <a href="{% url url_cancelar %}"
-            class="btn btn-secondary">
-                Cancelar
-            </a>
-            {% endif %}
-
-        </form>
-
+    <div class="formulario-acoes">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Salvar</button>
+        {% if criando %}
+        <button type="submit" name="criar_outro" value="1" class="btn btn-outline-primary"><i class="bi bi-plus-lg"></i> Salvar e criar outro</button>
+        {% endif %}
+        <a href="{% url url_cancelar %}" class="btn btn-light">Cancelar</a>
+        <span class="legenda-obrigatorio"><span class="obrigatorio">*</span> Campo obrigatório</span>
     </div>
-
-</div>
+</form>
 
 {% endblock %}

@@ -4,27 +4,26 @@
 {{ title }}
 {% endblock %}
 
+{% block trilha %}Estoque <i class="bi bi-chevron-right"></i> <span>Itens por Estoque</span>{% endblock %}
+
 {% block content %}
 
-<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
-    <h1 class="m-0">Estoques por Itens</h1>
+<div class="pagina-topo">
+    <h1>Itens por Estoque <small>{{ estoques|length }} estoque{{ estoques|length|pluralize }}</small></h1>
 
     <div class="d-flex flex-wrap gap-2">
-        <a href="{% url 'create_item' %}" class="btn btn-primary">
-            <i class="bi bi-plus-lg"></i> Cadastrar item
+        <a href="{% url 'create_item_estoque' %}" class="btn btn-outline-primary">
+            <i class="bi bi-link-45deg"></i> Vincular item
         </a>
-        <a href="{% url 'create_item_estoque' %}" class="btn btn-success">
-            <i class="bi bi-plus-lg"></i> Vincular Item ao Estoque
-        </a>
-        <a href="{% url 'create_anuncio' %}" class="btn btn-warning">
-            <i class="bi bi-plus-lg"></i> Criar anúncio
+        <a href="{% url 'create_item' %}?de=estoque" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Novo item
         </a>
     </div>
 </div>
 
 <div class="card mb-3">
-    <div class="card-header">
-        Sem Cadastro
+    <div class="card-header quadro-topo">
+        <span>Sem Cadastro <small>{{ itens|length }} ite{{ itens|length|pluralize:"m,ns" }}</small></span>
     </div>
 
     <div class="table-responsive">
@@ -43,7 +42,7 @@
                     <td>{{ item.codigo }}</td>
                     <td>{{ item.descricao }}</td>
                     <td>{{ item.unidade.codigo }}</td>
-                    {% url 'edit_item' item.pk as editar %}{% url 'delete_item' item.pk as excluir %}{% include '_acoes.html' with origem='?de=estoque' %}
+                    {% url 'edit_item' item.pk as editar %}{% url 'delete_item' item.pk as excluir %}{% include '_acoes.html' with origem='?de=estoque' vincular=item.pk %}
                 </tr>
                 {% empty %}
                 <tr>
@@ -59,8 +58,14 @@
 
 {% for estoque in estoques %}
 <div class="card mb-3">
-    <div class="card-header">
-        {{ estoque.codigo }} - {{ estoque.descricao }}
+    <div class="card-header quadro-topo">
+        {% with quantos=estoque.vinculos_item.all|length %}
+        <span>{{ estoque.codigo }} - {{ estoque.descricao }} <small>{{ quantos }} ite{{ quantos|pluralize:"m,ns" }}</small></span>
+        {% endwith %}
+        <a href="{% url 'create_item' %}?de=estoque&estoque={{ estoque.pk }}" class="btn btn-sm btn-outline-primary"
+           aria-label="Novo item em {{ estoque.descricao }}">
+            <i class="bi bi-plus-lg"></i> Novo item
+        </a>
     </div>
 
     <div class="table-responsive">
@@ -100,9 +105,4 @@
 <p>Nenhum estoque cadastrado.</p>
 {% endfor %}
 
-{% endblock %}
-
-{% block script %}
-<script>
-</script>
 {% endblock %}

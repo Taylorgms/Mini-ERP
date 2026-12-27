@@ -4,14 +4,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="stylesheet" href="{% static 'main.css' %}?v=3">
+	<link rel="stylesheet" href="{% static 'main.css' %}?v=4">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
     <title>{% block title %}ERP{% endblock %}</title>
 </head>
 <body>
     <aside class="lateral">
-        {% with rota=request.resolver_match.url_name %}
+        {% firstof url_cancelar request.resolver_match.url_name as rota %}
         <a href="{% url 'home' %}" class="lateral-marca">ERP</a>
 
         <nav aria-label="Menu principal">
@@ -28,8 +28,13 @@
             <span class="lateral-grupo">Sistema</span>
             <a href="{% url 'admin:index' %}" target="_blank"><i class="bi bi-gear"></i> Admin</a>
         </nav>
-        {% endwith %}
     </aside>
+
+    <div class="principal">
+    <header class="barra-topo">
+        <div class="trilha">{% block trilha %}<span>Store</span>{% endblock %}</div>
+        {% include '_novo.html' %}
+    </header>
 
     <main class="conteudo">
         {% for message in messages %}
@@ -39,6 +44,7 @@
         {% block content %}
         {% endblock %}
     </main>
+    </div>
 	
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
     </script>

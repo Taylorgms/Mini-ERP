@@ -133,96 +133,71 @@ def list_estoque_items(request):
     return render(request, 'estoque_items.html', content)
 
 
-def create_item(request):
+# ---------- Criar ----------
 
-    if request.method == 'POST':
-        form = NovoItemForm(request.POST)
+# Nome de cada tela, para o caminho no topo da página
+TELAS = {
+    'list_itens': 'Itens',
+    'list_estoques': 'Tipos de Estoque',
+    'list_estoque_itens': 'Itens por Estoque',
+    'list_anuncios': 'Anúncios',
+}
 
-        if form.is_valid():
-            form.save()
-            return redirect('list_estoque_itens')
 
-    else:
-        form = NovoItemForm()
+def tela_de_volta(request, padrao):
+    """Quem veio da tela Itens por Estoque (?de=estoque) volta para ela."""
+    return 'list_estoque_itens' if request.GET.get('de') == 'estoque' else padrao
+
+
+def criar(request, form, titulo, voltar, aviso):
+    """Tela de cadastro. "Salvar e criar outro" abre o mesmo formulário vazio."""
+    voltar = tela_de_volta(request, voltar)
+
+    if request.method == 'POST' and form.is_valid():
+        objeto = form.save()
+        messages.success(request, aviso.format(objeto))
+        if 'criar_outro' in request.POST:
+            return redirect(request.get_full_path())
+        return redirect(voltar)
 
     content = {
-        'title': 'ERP - Cadastrar item',
+        'title': f'ERP - {titulo}',
+        'titulo': titulo,
         'form': form,
-        'url_cancelar': 'list_estoque_itens'
+        'criando': True,
+        'url_cancelar': voltar,
+        'nome_voltar': TELAS[voltar],
     }
-
     return render(request, 'cadastro.html', content)
+
+
+def create_item(request):
+    # ?estoque= já deixa o estoque escolhido
+    form = NovoItemForm(request.POST or None, initial={'estoque': request.GET.get('estoque')})
+    return criar(request, form, 'Novo item', 'list_itens', 'Item "{}" cadastrado.')
 
 
 def create_estoque(request):
-
-    if request.method == 'POST':
-        form = EstoqueForm(request.POST)
-
-        if form.is_valid():
-            form.save()
-            return redirect('list_estoque_itens')
-
-    else:
-        form = EstoqueForm()
-
-    content = {
-        'title': 'ERP - Cadastrar estoque',
-        'form': form,
-        'url_cancelar': 'list_estoque_itens'
-    }
-
-    return render(request, 'cadastro.html', content)
-
+    form = EstoqueForm(request.POST or None)
+    return criar(request, form, 'Novo tipo de estoque', 'list_estoques', 'Estoque "{}" cadastrado.')
 
 
 def create_item_estoque(request):
-
-    if request.method == 'POST':
-        form = ItemEstoqueForm(request.POST)
-
-        if form.is_valid():
-            form.save()
-            return redirect('list_estoque_itens')
-
-    else:
-        itens = (
+    # ?item= já deixa o item escolhido
+    form = ItemEstoqueForm(request.POST or None, initial={'item': request.GET.get('item')})
+    if request.method != 'POST':
+        form.fields['item'].queryset = (
             Item.objects
             .select_related('unidade')
             .filter(estoques__isnull=True)
             .order_by('codigo')
         )
+    return criar(request, form, 'Vincular item ao estoque', 'list_estoque_itens', 'Vínculo criado: {}.')
 
-        form = ItemEstoqueForm()
-        form.fields['item'].queryset = itens
-
-
-    content = {
-        'title': 'ERP - Vincular item ao estoque',
-        'form': form,
-        'url_cancelar': 'list_estoque_itens'
-    }
-
-    return render(request, 'cadastro.html', content)
 
 def create_anuncio(request):
-
-    if request.method == 'POST':
-        form = AnuncioForm(request.POST, request.FILES)
-
-        if form.is_valid():
-            form.save()
-            return redirect('home')
-
-    else:
-        form = AnuncioForm()
-
-    content = {
-        'title': 'ERP - Criar anúncio',
-        'form': form,
-        'url_cancelar': 'list_estoque_itens',
-    }
-    return render(request, 'cadastro.html', content)
+    form = AnuncioForm(request.POST or None, request.FILES or None)
+    return criar(request, form, 'Novo anúncio', 'list_anuncios', 'Anúncio "{}" criado.')
 
 
 def list_anuncios(request):
@@ -241,11 +216,6 @@ def list_anuncios(request):
 
 # ---------- Editar e excluir ----------
 
-def tela_de_volta(request, padrao):
-    """Quem veio da tela Itens por Estoque (?de=estoque) volta para ela."""
-    return 'list_estoque_itens' if request.GET.get('de') == 'estoque' else padrao
-
-
 def editar(request, pk, model, form_class, titulo, voltar):
     """Tela de edição usada por itens, estoques, quantidades e anúncios."""
     voltar = tela_de_volta(request, voltar)
@@ -259,8 +229,10 @@ def editar(request, pk, model, form_class, titulo, voltar):
 
     content = {
         'title': f'ERP - {titulo}',
+        'titulo': titulo,
         'form': form,
         'url_cancelar': voltar,
+        'nome_voltar': TELAS[voltar],
     }
     return render(request, 'cadastro.html', content)
 
@@ -277,8 +249,10 @@ def excluir(request, pk, model, titulo, voltar, aviso=''):
 
     content = {
         'title': f'ERP - {titulo}',
+        'titulo': titulo,
         'objeto': objeto,
         'aviso': aviso,
         'url_cancelar': voltar,
+        'nome_voltar': TELAS[voltar],
     }
     return render(request, 'confirmar_exclusao.html', content)

@@ -78,9 +78,53 @@ html body {
     font-size: 0.8rem;
 }
 
-.conteudo {
+.principal {
     flex: 1;
     min-width: 0;
+}
+
+/* Barra do topo: caminho da tela e o botão Novo, sempre à vista */
+.barra-topo {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.6rem 2rem;
+    border-bottom: 1px solid #e2e8f0;
+    background-color: #fff;
+}
+
+.trilha {
+    min-width: 0;
+    overflow: hidden;
+    color: #64748b;
+    font-size: 0.875rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.trilha a {
+    color: #2563eb;
+    text-decoration: none;
+}
+
+.trilha a:hover {
+    text-decoration: underline;
+}
+
+.trilha i {
+    margin: 0 0.25rem;
+    font-size: 0.7rem;
+}
+
+.trilha span {
+    color: #1e293b;
+}
+
+.conteudo {
     max-width: 1500px;
     padding: 1.5rem 2rem;
 }
@@ -138,7 +182,7 @@ html body {
     }
 
     .tabela-estoque th:last-child {
-        width: 130px;
+        width: 205px;
     }
 }
 
@@ -178,6 +222,10 @@ html body {
 
     .conteudo {
         padding: 1rem;
+    }
+
+    .barra-topo {
+        padding: 0.5rem 1rem;
     }
 }
 
@@ -351,4 +399,162 @@ html body {
 
 .coluna-foto {
     width: 84px;
+}
+
+/* Botões */
+.principal .btn {
+    --bs-btn-border-radius: 6px;
+    --bs-btn-font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.principal .btn-sm {
+    --bs-btn-font-size: 0.82rem;
+}
+
+.principal .btn-primary {
+    --bs-btn-bg: #2563eb;
+    --bs-btn-border-color: #2563eb;
+    --bs-btn-hover-bg: #1d4ed8;
+    --bs-btn-hover-border-color: #1d4ed8;
+    --bs-btn-active-bg: #1e40af;
+    --bs-btn-active-border-color: #1e40af;
+}
+
+.principal .btn-outline-primary {
+    --bs-btn-bg: #fff;
+    --bs-btn-color: #1d4ed8;
+    --bs-btn-border-color: #93b4f5;
+    --bs-btn-hover-bg: #eff4ff;
+    --bs-btn-hover-color: #1d4ed8;
+    --bs-btn-hover-border-color: #2563eb;
+    --bs-btn-active-bg: #dbe6fe;
+    --bs-btn-active-color: #1e40af;
+    --bs-btn-active-border-color: #2563eb;
+}
+
+.principal .btn-dark {
+    --bs-btn-bg: #1e293b;
+    --bs-btn-border-color: #1e293b;
+    --bs-btn-hover-bg: #334155;
+    --bs-btn-hover-border-color: #334155;
+}
+
+.principal .btn-outline-danger {
+    --bs-btn-bg: #fff;
+    --bs-btn-color: #b91c1c;
+    --bs-btn-border-color: #efb4b4;
+}
+
+.principal .btn-light {
+    --bs-btn-bg: #fff;
+    --bs-btn-border-color: #cbd5e1;
+}
+
+.principal .menu-novo {
+    min-width: 13rem;
+    font-size: 0.9rem;
+}
+
+.menu-novo i {
+    margin-right: 0.5rem;
+    color: #2563eb;
+}
+
+.menu-novo .dropdown-item:active i {
+    color: #fff;
+}
+
+/* Quantidade de registros ao lado do título */
+.pagina-topo h1 small,
+.quadro-topo small {
+    margin-left: 0.35rem;
+    color: #64748b;
+    font-size: 0.85rem;
+    font-weight: normal;
+}
+
+.quadro-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+/* Formulários de cadastro */
+.formulario {
+    max-width: 960px;
+}
+
+.formulario h2.card-header {
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.formulario-campos {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 1rem;
+}
+
+.campo {
+    grid-column: span 12;
+    min-width: 0;
+}
+
+.formulario .form-label {
+    margin-bottom: 0.3rem;
+    color: #334155;
+    font-weight: bold;
+    font-size: 0.875rem;
+}
+
+.obrigatorio {
+    color: #b91c1c;
+}
+
+@media (min-width: 768px) {
+    .campo-codigo,
+    .campo-unidade,
+    .campo-quantidade,
+    .campo-preco {
+        grid-column: span 4;
+    }
+
+    .campo-descricao,
+    .campo-item,
+    .campo-estoque {
+        grid-column: span 8;
+    }
+
+    .campo-foto,
+    .campo-foto ~ .campo-descricao {
+        grid-column: span 12;
+    }
+}
+
+/* Salvar e Cancelar ficam presos embaixo, mesmo em formulário comprido */
+.formulario-acoes {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid #cbd5e1;
+    background-color: #f1f5f9;
+}
+
+.legenda-obrigatorio {
+    margin-left: auto;
+    color: #64748b;
+    font-size: 0.85rem;
+}
+
+@media (max-width: 767px) {
+    .legenda-obrigatorio {
+        display: none;
+    }
 }

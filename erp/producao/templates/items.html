@@ -4,19 +4,16 @@
 {{ title }}
 {% endblock %}
 
+{% block trilha %}Estoque <i class="bi bi-chevron-right"></i> <span>Itens</span>{% endblock %}
+
 {% block content %}
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="pagina-topo">
+    <h1>Itens <small>{{ itens|length }} registro{{ itens|length|pluralize }}</small></h1>
 
-    <h1>Itens</h1>
-
-    <div class="d-flex gap-2">
-
-        <a href="{% url 'create_item' %}" class="btn btn-primary">
-        <i class="bi bi-plus-lg"></i> Cadastrar item</a>
-
-    </div>
-
+    <a href="{% url 'create_item' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> Novo item
+    </a>
 </div>
 
 <div class="card table-responsive">

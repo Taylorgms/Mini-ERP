@@ -23,9 +23,14 @@ Sistema web de controle de estoque, iniciado no curso de Python/Django, com exem
 
 ![Lista de anúncios](docs/anuncios.png)
 
+**Cadastro**
+
+![Cadastro de item](docs/cadastro.png)
+
 ## ✨ O que ele faz
 
 - Cadastro de itens com código, descrição e unidade de medida, já escolhendo o estoque e a quantidade
+- Botão **Novo** em todas as telas, atalhos para criar um item direto no estoque e opção de salvar e já criar outro
 - Cadastro de tipos de estoque (hortifruti, padaria, bebidas etc.)
 - Edição e exclusão de itens, estoques, quantidades e anúncios, com confirmação
 - Quantidade de cada item em cada estoque

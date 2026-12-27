@@ -1,4 +1,9 @@
 <td class="text-end text-nowrap">
+    {% if vincular %}
+    <a href="{% url 'create_item_estoque' %}?item={{ vincular }}" class="btn btn-sm btn-primary" title="Colocar este item em um estoque">
+        <i class="bi bi-link-45deg"></i> Vincular
+    </a>
+    {% endif %}
     <a href="{{ editar }}{{ origem }}" class="btn btn-sm btn-outline-primary" title="Editar" aria-label="Editar">
         <i class="bi bi-pencil"></i>
     </a>

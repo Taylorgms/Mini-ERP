@@ -231,3 +231,52 @@ class StoreTests(TestCase):
         self.assertEqual(self.titulos('list_anuncios', situacao='inativos'), ['Suco'])
         self.assertNotIn('Suco', self.titulos('list_anuncios', situacao='ativos'))
         self.assertEqual(len(self.titulos('list_anuncios')), 4)
+
+
+class CriarTests(TestCase):
+    def setUp(self):
+        self.un = Unidade.objects.get(codigo='un')
+        self.estoque = Estoque.objects.create(codigo='E1', descricao='Padaria')
+
+    def dados(self, **extra):
+        return {'codigo': 'P1', 'descricao': 'Pão', 'unidade': self.un.pk, **extra}
+
+    def test_botao_novo_aparece_em_todas_as_telas(self):
+        for nome in ('home', 'list_itens', 'list_estoques', 'list_estoque_itens', 'list_anuncios', 'create_item'):
+            pagina = self.client.get(reverse(nome))
+            for rota in ('create_item', 'create_item_estoque', 'create_estoque', 'create_anuncio'):
+                self.assertContains(pagina, f'class="dropdown-item" href="{reverse(rota)}"')
+
+    def test_todos_os_campos_aparecem_nos_quadros(self):
+        for rota in ('create_item', 'create_item_estoque', 'create_estoque', 'create_anuncio'):
+            form = self.client.get(reverse(rota)).context['form']
+            nos_quadros = [campo.name for _, campos in form.blocos() for campo in campos]
+            self.assertCountEqual(nos_quadros, form.fields)
+
+    def test_salvar_volta_para_a_lista_e_avisa(self):
+        resposta = self.client.post(reverse('create_item'), self.dados(), follow=True)
+        self.assertRedirects(resposta, reverse('list_itens'))
+        self.assertContains(resposta, 'cadastrado.')
+
+    def test_novo_item_dentro_do_estoque(self):
+        url = reverse('create_item') + f'?de=estoque&estoque={self.estoque.pk}'
+        self.assertContains(self.client.get(url), f'<option value="{self.estoque.pk}" selected>')
+        resposta = self.client.post(url, self.dados(estoque=self.estoque.pk))
+        self.assertRedirects(resposta, reverse('list_estoque_itens'))
+
+    def test_salvar_e_criar_outro_mantem_o_estoque(self):
+        url = reverse('create_item') + f'?de=estoque&estoque={self.estoque.pk}'
+        resposta = self.client.post(url, self.dados(estoque=self.estoque.pk, criar_outro='1'))
+        self.assertRedirects(resposta, url)
+        self.assertTrue(Item.objects.filter(codigo='P1').exists())
+
+    def test_vincular_ja_vem_com_o_item(self):
+        item = Item.objects.create(codigo='S1', descricao='Solto', unidade=self.un)
+        url = reverse('create_item_estoque') + f'?item={item.pk}'
+        self.assertContains(self.client.get(reverse('list_estoque_itens')), url)
+        self.assertContains(self.client.get(url), f'<option value="{item.pk}" selected>')
+
+    def test_erro_no_formulario_nao_cria(self):
+        resposta = self.client.post(reverse('create_item'), self.dados(codigo='', criar_outro='1'))
+        self.assertEqual(resposta.status_code, 200)
+        self.assertFalse(Item.objects.exists())

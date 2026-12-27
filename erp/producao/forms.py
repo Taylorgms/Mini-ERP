@@ -4,7 +4,17 @@ from django.db.models import Q
 from .models import Item, Estoque, ItemEstoque, Anuncio
 
 
-class ItemForm(forms.ModelForm):
+class FormComSecoes(forms.ModelForm):
+    """Formulário dividido em quadros: secoes = [(título, [campos])]."""
+
+    secoes = []
+
+    def blocos(self):
+        return [(titulo, [self[nome] for nome in campos]) for titulo, campos in self.secoes]
+
+
+class ItemForm(FormComSecoes):
+    secoes = [('Dados do item', ['codigo', 'descricao', 'unidade'])]
 
     class Meta:
         model = Item
@@ -30,6 +40,8 @@ class ItemForm(forms.ModelForm):
 
 class NovoItemForm(ItemForm):
     """Cadastro de item que já pode colocar o produto em um estoque."""
+
+    secoes = ItemForm.secoes + [('Estoque inicial (opcional)', ['estoque', 'quantidade'])]
 
     estoque = forms.ModelChoiceField(
         queryset=Estoque.objects.order_by('codigo'),
@@ -64,7 +76,8 @@ class NovoItemForm(ItemForm):
         return item
 
 
-class EstoqueForm(forms.ModelForm):
+class EstoqueForm(FormComSecoes):
+    secoes = [('Dados do estoque', ['codigo', 'descricao'])]
 
     class Meta:
         model = Estoque
@@ -81,7 +94,8 @@ class EstoqueForm(forms.ModelForm):
         }
 
 
-class ItemEstoqueForm(forms.ModelForm):
+class ItemEstoqueForm(FormComSecoes):
+    secoes = [('Vínculo', ['item', 'estoque', 'quantidade'])]
 
     class Meta:
         model = ItemEstoque
@@ -106,7 +120,8 @@ class ItemEstoqueForm(forms.ModelForm):
         self.fields['estoque'].empty_label = 'Selecione um estoque...'
 
 
-class QuantidadeForm(forms.ModelForm):
+class QuantidadeForm(FormComSecoes):
+    secoes = [('Quantidade em estoque', ['quantidade'])]
 
     class Meta:
         model = ItemEstoque
@@ -120,7 +135,12 @@ class QuantidadeForm(forms.ModelForm):
         }
 
 
-class AnuncioForm(forms.ModelForm):
+class AnuncioForm(FormComSecoes):
+    secoes = [
+        ('Produto', ['item', 'preco', 'titulo']),
+        ('Apresentação', ['foto', 'descricao', 'ativo']),
+    ]
+
     class Meta:
         model = Anuncio
         fields = ['item', 'titulo', 'preco', 'foto', 'descricao', 'ativo']
